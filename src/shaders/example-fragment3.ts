@@ -1,19 +1,13 @@
-import { tgpu } from "typegpu";
-import { d } from "typegpu";
+import { d, std, tgpu } from "typegpu";
 
 import { timeAccess } from "@/shaders/accessors";
 
 export const exampleFragment3 = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
-}) /* wgsl */ `{
-    let speed = 2.0;
-    let pulse = (sin(time * speed) + 1.0) * 0.5;
-    let green = mix(0.2, 1.0, pulse);
-    let finalColor = vec4<f32>(in.uv.x, green, in.uv.y, 1.0);
-
-    return finalColor;
-}
-`.$uses({
-  time: timeAccess,
+})(({ uv }) => {
+  "use gpu";
+  const pulse = (std.sin(timeAccess.$ * 2) + 1) * 0.5;
+  const green = std.mix(0.2, 1, pulse);
+  return d.vec4f(uv.x, green, uv.y, 1);
 });

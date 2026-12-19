@@ -1,5 +1,4 @@
-import { tgpu } from "typegpu";
-import { d } from "typegpu";
+import { d, std, tgpu } from "typegpu";
 
 import {
   mousePosAccess,
@@ -7,34 +6,27 @@ import {
   timeAccess,
 } from "@/shaders/accessors";
 
+const background = d.vec4f(0.2, 0.5, 1, 1);
+const circleColor = d.vec4f(1, 0.5, 0.2, 1);
+
 export const exampleFragment2 = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
-}) /* wgsl */ `{
-    let aspect = resolution.x / resolution.y;
-    let correctedUv = vec2<f32>(in.uv.x * aspect, in.uv.y);
-    let correctedMousePos = vec2<f32>(
-        mousePos.x / resolution.x,
-        1.0 - (mousePos.y / resolution.y)
-    );
+})(({ uv }) => {
+  "use gpu";
+  const resolution = resolutionAccess.$;
+  const aspect = resolution.x / resolution.y;
+  const correctedUv = d.vec2f(uv.x * aspect, uv.y);
+  const mouse = d.vec2f(
+    mousePosAccess.$.x / resolution.y,
+    1 - mousePosAccess.$.y / resolution.y,
+  );
 
-    let dist = distance(correctedUv, correctedMousePos);
-    let speed = 2.0;
-    let pulse = (sin(time * speed) + 1.0) * 0.5;
-    let radiusMin = 0.03;
-    let radiusMax = 0.08;
-    let radius = mix(radiusMin, radiusMax, pulse);
-    let background = vec4<f32>(0.2, 0.5, 1.0, 1.0);
-    let circleColor = vec4<f32>(1.0, 0.5, 0.2, 1.0);
+  const dist = std.distance(correctedUv, mouse);
+  const pulse = (std.sin(timeAccess.$ * 2) + 1) * 0.5;
+  const radius = std.mix(0.03, 0.08, pulse);
 
-    let aaWidth = fwidth(dist);
-    let t = smoothstep(radius - aaWidth, radius + aaWidth, dist);
-    let finalColor = mix(circleColor, background, t);
-
-    return finalColor;
-}
-`.$uses({
-  time: timeAccess,
-  resolution: resolutionAccess,
-  mousePos: mousePosAccess,
+  const aaWidth = std.fwidth(dist);
+  const t = std.smoothstep(radius - aaWidth, radius + aaWidth, dist);
+  return std.mix(circleColor, background, t);
 });
