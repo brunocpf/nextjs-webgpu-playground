@@ -19,6 +19,21 @@ export default function Home() {
             </Link>
           </li>
           <li>
+            <Link href="/squares" className="text-blue-500 hover:underline">
+              Squares (compute shader basics)
+            </Link>
+          </li>
+          <li>
+            <Link href="/life" className="text-blue-500 hover:underline">
+              Game of Life (ping-pong buffers)
+            </Link>
+          </li>
+          <li>
+            <Link href="/ants" className="text-blue-500 hover:underline">
+              Ant Colony (atomics + point rendering)
+            </Link>
+          </li>
+          <li>
             <Link
               href="/render-shader"
               className="text-blue-500 hover:underline"
