@@ -1,7 +1,7 @@
-import tgpu from "typegpu";
+import { tgpu } from "typegpu";
 import * as d from "typegpu/data";
 
-export const exampleFragment1 = tgpu["~unstable"].fragmentFn({
+export const exampleFragment1 = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
 }) /* wgsl */ `{

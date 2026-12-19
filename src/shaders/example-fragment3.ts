@@ -1,9 +1,9 @@
-import tgpu from "typegpu";
+import { tgpu } from "typegpu";
 import * as d from "typegpu/data";
 
 import { timeAccess } from "@/shaders/accessors";
 
-export const exampleFragment3 = tgpu["~unstable"].fragmentFn({
+export const exampleFragment3 = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
 }) /* wgsl */ `{

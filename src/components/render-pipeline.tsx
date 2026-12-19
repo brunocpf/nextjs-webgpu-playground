@@ -8,8 +8,8 @@ import {
   TgpuUniform,
   TgpuVertexFn,
   WithBinding,
+  d,
 } from "typegpu";
-import * as d from "typegpu/data";
 
 import { useGpu } from "@/providers/gpu-provider";
 
@@ -57,35 +57,35 @@ export function RenderPipeline<
   >) {
   const { root, error } = useGpu();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pipelineRef = useRef<TgpuRenderPipeline>(null);
+  const pipelineRef = useRef<TgpuRenderPipeline<d.Vec4f>>(null);
+  const contextRef = useRef<GPUCanvasContext>(null);
 
   // Redraw canvas
   const redraw = useCallback(() => {
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("webgpu");
     const pipeline = pipelineRef.current;
 
-    if (!root || !canvas || !context || !pipeline) return;
+    if (!root || !canvas || !pipeline) return;
 
     const dpr = window.devicePixelRatio || 1;
     const pixelWidth = Math.max(1, Math.floor(canvas.clientWidth * dpr));
     const pixelHeight = Math.max(1, Math.floor(canvas.clientHeight * dpr));
 
-    canvas.width = pixelWidth;
-    canvas.height = pixelHeight;
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
 
-    context.configure({
-      device: root.device,
-      format: navigator.gpu.getPreferredCanvasFormat(),
+    // root.configureContext replaces getContext("webgpu") + context.configure
+    contextRef.current ??= root.configureContext({
+      canvas,
       alphaMode: "premultiplied",
     });
 
     pipeline
       .withColorAttachment({
-        view: context.getCurrentTexture().createView(),
+        view: contextRef.current,
         clearValue: [0, 0, 0, 1],
-        loadOp: "clear",
-        storeOp: "store",
       })
       .draw(6);
   }, [root]);
@@ -94,7 +94,7 @@ export function RenderPipeline<
   useEffect(() => {
     if (!root) return;
 
-    let boundRoot: WithBinding = root["~unstable"];
+    let boundRoot: WithBinding = root;
 
     if (bindings) {
       for (const [accessor, uniform] of bindings) {
@@ -105,12 +105,10 @@ export function RenderPipeline<
     }
 
     try {
-      pipelineRef.current = boundRoot
-        .withVertex(vertexShader, {})
-        .withFragment(fragmentShader, {
-          format: navigator.gpu.getPreferredCanvasFormat(),
-        })
-        .createPipeline();
+      pipelineRef.current = boundRoot.createRenderPipeline({
+        vertex: vertexShader,
+        fragment: fragmentShader,
+      });
     } catch (error) {
       console.error("Error creating pipeline:", error);
     }

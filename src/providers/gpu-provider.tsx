@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useEffect, useState } from "react";
-import tgpu, { TgpuRoot } from "typegpu";
+import { TgpuRoot, tgpu } from "typegpu";
 
 export const GpuContext = createContext<{
   root?: TgpuRoot;

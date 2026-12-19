@@ -14,6 +14,11 @@ export default function Home() {
             </Link>
           </li>
           <li>
+            <Link href="/slime" className="text-blue-500 hover:underline">
+              Slime Simulation (compute shaders + TypeGPU)
+            </Link>
+          </li>
+          <li>
             <Link
               href="/render-shader"
               className="text-blue-500 hover:underline"
