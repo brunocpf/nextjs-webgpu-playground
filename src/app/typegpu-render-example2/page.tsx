@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { TgpuUniform } from "typegpu";
-import * as d from "typegpu/data";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { d } from "typegpu";
 
 import { RenderPipeline } from "@/components/render-pipeline";
 import { useGpu } from "@/providers/gpu-provider";
@@ -17,18 +16,20 @@ import { mainVertex } from "@/shaders/main-vertex";
 export default function TypegpuRenderExample2Page() {
   const { root } = useGpu();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [timeUniform, setTimeUniform] = useState<TgpuUniform<d.F32>>();
-  const [mouseUniform, setMouseUniform] = useState<TgpuUniform<d.Vec2f>>();
-  const [resolutionUniform, setResolutionUniform] =
-    useState<TgpuUniform<d.Vec2f>>();
-
-  useEffect(() => {
-    if (!root) return;
-
-    setTimeUniform(root.createUniform(d.f32, 0));
-    setMouseUniform(root.createUniform(d.vec2f, d.vec2f(0, 0)));
-    setResolutionUniform(root.createUniform(d.vec2f, d.vec2f(0, 0)));
-  }, [root]);
+  // Uniforms are derived from the root, so derive them during render
+  // instead of copying them into state from an effect.
+  const uniforms = useMemo(
+    () =>
+      root && {
+        time: root.createUniform(d.f32, 0),
+        mouse: root.createUniform(d.vec2f, d.vec2f(0, 0)),
+        resolution: root.createUniform(d.vec2f, d.vec2f(0, 0)),
+      },
+    [root],
+  );
+  const timeUniform = uniforms?.time;
+  const mouseUniform = uniforms?.mouse;
+  const resolutionUniform = uniforms?.resolution;
 
   useEffect(() => {
     function onResize() {

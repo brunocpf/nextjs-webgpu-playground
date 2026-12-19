@@ -1,5 +1,5 @@
 import { tgpu } from "typegpu";
-import * as d from "typegpu/data";
+import { d } from "typegpu";
 
 export const exampleFragment1 = tgpu.fragmentFn({
   in: { uv: d.vec2f },

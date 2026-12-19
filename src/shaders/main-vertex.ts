@@ -1,5 +1,5 @@
 import { tgpu } from "typegpu";
-import * as d from "typegpu/data";
+import { d } from "typegpu";
 
 export const mainVertex = tgpu.vertexFn({
   in: { vertexIndex: d.builtin.vertexIndex },

@@ -1,5 +1,5 @@
 import { tgpu } from "typegpu";
-import * as d from "typegpu/data";
+import { d } from "typegpu";
 
 import { timeAccess } from "@/shaders/accessors";
 
